@@ -144,7 +144,7 @@ static __forceinline void edgelevel_avx2_8_line(
     __m256i ySrc1 = _mm256_loadu_si256((const __m256i *)(src));
     __m256i ySrc1YM2, ySrc1YM1, ySrc1YP1, ySrc1YP2, ySrc2;
     const int loopsize = 32;
-    const char *src_fin = src + (w & (~(loopsize - 1))) * sizeof(uint16_t);
+    const char *src_fin = src + (w & (~(loopsize - 1))) * sizeof(uint8_t);
     for (; src < src_fin; src += 32, dst += 32) {
         //周辺近傍の最大と最小を縦方向・横方向に求める
         ySrc1YM2 = _mm256_loadu_si256((const __m256i *)(src + (-2*src_pitch)));

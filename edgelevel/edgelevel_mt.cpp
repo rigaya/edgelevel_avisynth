@@ -157,7 +157,7 @@ static __forceinline void edgelevel_sse2_8_line(
     __m128i xSrc1 = _mm_loadu_si128((const __m128i *)(src));
     __m128i xSrc1YM2, xSrc1YM1, xSrc1YP1, xSrc1YP2, xSrc2;
     const int loopsize = 16;
-    const char *src_fin = src + (w & (~(loopsize - 1))) * sizeof(uint16_t);
+    const char *src_fin = src + (w & (~(loopsize - 1))) * sizeof(uint8_t);
     for (; src < src_fin; src += 16, dst += 16) {
         //周辺近傍の最大と最小を縦方向・横方向に求める
         xSrc1YM2 = _mm_loadu_si128((const __m128i *)(src + (-2*src_pitch)));
