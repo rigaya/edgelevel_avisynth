@@ -8,16 +8,19 @@ on:
     tags:
       - '*'
 
+permissions:
+  contents: write
+
 jobs:
   get_version_name:
     name: Get version name
     runs-on: ubuntu-latest
     outputs:
-      rev_count: ${{ steps.rev.outputs.REVCOUNT }}
-      version_name: ${{ steps.rev.outputs.VERSION_NAME }}
+      rev_count: ${{ steps.rev.outputs.rev_count }}
+      version_name: ${{ steps.rev.outputs.version_name }}
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
       with:
         fetch-depth: 0
     - name: Set version name
@@ -25,13 +28,13 @@ jobs:
       run: |
         cd ${{ github.workspace }}
         REVCOUNT=`git rev-list --count HEAD`
-        echo "::set-output name=REV_COUNT::${REVCOUNT}"
+        echo "rev_count=${REVCOUNT}" >> $GITHUB_OUTPUT
         if [[ "${{ github.ref }}" =~ "refs/tags/" ]]; then
           VERSION=$(echo ${{ github.ref }} | sed -e "s#refs/tags/##g")
         else
           VERSION=r${REVCOUNT}
         fi
-        echo "::set-output name=VERSION_NAME::${VERSION}"
+        echo "version_name=${VERSION}" >> $GITHUB_OUTPUT
 
   build:
     name: Upload Release Asset
@@ -53,13 +56,13 @@ jobs:
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           submodules: true
           fetch-depth: 0
 
       - name: Add msbuild to PATH
-        uses: microsoft/setup-msbuild@v1.1
+        uses: microsoft/setup-msbuild@v2
         with:
           msbuild-architecture: ${{ matrix.arch }}
 
@@ -76,9 +79,17 @@ jobs:
 
       - name: Upload Release Asset
         id: upload-release-asset 
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: .\edgelevel_avisynth_${{ needs.get_version_name.outputs.version_name }}_${{ matrix.arch }}.zip
+          files: edgelevel_avisynth_${{ needs.get_version_name.outputs.version_name }}_${{ matrix.arch }}.zip
+          fail_on_unmatched_files: true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edgelevel_avisynth_release_${{ needs.get_version_name.outputs.version_name }}_${{ matrix.arch }}
+          path: edgelevel_avisynth_${{ needs.get_version_name.outputs.version_name }}_${{ matrix.arch }}.zip
+          if-no-files-found: error
